@@ -1,0 +1,20 @@
+// Copyright 2026 Juan Pablo Ramirez
+// SPDX-License-Identifier: MIT
+
+/**
+ * @file config.h
+ * @brief Configuration file.
+ */
+
+
+namespace water_level {
+
+  /// Network name to connect to.
+  const char* SSID = "NETWORK_SSID";
+
+  /// Network password.
+  const char* PASSWORD = "NETWORK_PASSWORD";
+  
+  /// Server ip address to upload telemetry to.
+  const char* SERVER_URL = "UPLOAD_ADDRESS";
+}

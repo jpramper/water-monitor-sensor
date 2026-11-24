@@ -1,4 +1,8 @@
 # platformio local workspace
 .pio
+
 # vscode config for extensions/intellisense
 .vscode
+
+# env file for uncommittable configurations
+config.h
