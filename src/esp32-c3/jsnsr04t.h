@@ -1,0 +1,56 @@
+// Copyright 2026 Juan Pablo Ramirez
+// SPDX-License-Identifier: MIT
+
+/**
+ * @file jsnsr04t.h
+ * @brief Defines Sensor implementation Jsnsr04t.
+ */
+
+#pragma once
+
+#include <stdint.h>
+
+#include "sensor.h"
+
+
+/**
+ * @class Jsnsr04t
+ * @brief Implements Sensor to control a JSN-SR04T ultrasound sensor.
+ */
+class Jsnsr04t : public Sensor {
+public:
+  Jsnsr04t (
+    const uint8_t trig_pin = 0, 
+    const uint8_t echo_pin = 1,
+    const uint8_t pulse_duration = 20,
+    const uint8_t pulses_per_measure = 20);
+
+  void init () override;
+
+  void measure () override;
+
+  /**
+   * @brief Getter for the last measured distance.
+   * @return last measured distance in cm
+   */ 
+  uint16_t getDistance ();
+
+private:
+  /// @brief Arduino pin controlling the sensor's pulse trigger.
+  uint8_t trig_pin_;
+
+  /// @brief Arduino pin controlling the sensor's echo pulse output.
+  uint8_t echo_pin_;
+
+  /// @brief Duration in microseconds of ultrasound pulse during measurement.
+  uint8_t pulse_duration_;
+
+  /** 
+   * @brief Number of pulse measurements to be averaged on each measurement 
+   * trigger.
+  */
+  uint8_t pulses_per_measure_;
+
+  /// @brief Last distance measured.
+  uint16_t distance_ = 0;
+};
