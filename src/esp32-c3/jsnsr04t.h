@@ -22,8 +22,8 @@ public:
   Jsnsr04t (
     const uint8_t trig_pin = 0, 
     const uint8_t echo_pin = 1,
-    const uint8_t pulse_duration = 20,
-    const uint8_t pulses_per_measure = 20);
+    const uint8_t pulse_duration = 25,
+    const uint8_t pulses_per_measure = 5);
 
   void init () override;
 
@@ -33,7 +33,13 @@ public:
    * @brief Getter for the last measured distance.
    * @return last measured distance in cm
    */ 
-  uint16_t getDistance ();
+  int32_t getDistance ();
+
+  /**
+   * @brief Single-sample measurement function.
+   * @return -1 if invalid distance, distance in cm otherwise.
+   */
+  int16_t singleMeasure ();
 
 private:
   /// @brief Arduino pin controlling the sensor's pulse trigger.
@@ -51,6 +57,12 @@ private:
   */
   uint8_t pulses_per_measure_;
 
-  /// @brief Last distance measured.
-  uint16_t distance_ = 0;
+  /// @brief Last distance measured. -1 if invalid.
+  int32_t distance_ = 0;
+
+  /// @brief Minimum sensor distance for a valid reading, in centimeters.
+  uint8_t const MIN_DISTANCE_ = 25;
+
+  /// @brief Maximum sensor distance for a valid reading, in centimeters.
+  uint16_t const MAX_DISTANCE_ = 400;
 };

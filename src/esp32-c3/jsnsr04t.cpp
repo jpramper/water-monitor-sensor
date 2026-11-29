@@ -8,27 +8,6 @@
 #include "jsnsr04t.h"
 
 
-namespace {
-  int16_t pulseMeasure (
-    const uint8_t trig_pin = 0, 
-    const uint8_t echo_pin = 1,
-    const uint8_t pulse_duration = 20) {
-    long duration;
-    
-    // send sensor pulse, read echo and calculate distance
-    digitalWrite(trig_pin, LOW);
-    delayMicroseconds(10);
-  
-    digitalWrite(trig_pin, HIGH);
-    delayMicroseconds(pulse_duration);
-    digitalWrite(trig_pin, LOW);
-  
-    duration = pulseIn(echo_pin, HIGH, 35000UL);
-  
-    return (int16_t) duration*0.034/2;
-  }
-}
-
 Jsnsr04t::Jsnsr04t (
     const uint8_t trig_pin, 
     const uint8_t echo_pin,
@@ -44,17 +23,60 @@ void Jsnsr04t::init () {
   pinMode(echo_pin_, INPUT);
 }
 
-void Jsnsr04t::measure () {
-  uint32_t distance_total = 0;
 
-  for (int i = 0; i < pulses_per_measure_; i++) {
-    distance_total += pulseMeasure(trig_pin_, echo_pin_, pulse_duration_);
-    delay(70);
+int16_t Jsnsr04t::singleMeasure () {
+  unsigned long duration;
+  
+  // send sensor pulse, read echo and calculate distance
+  digitalWrite(trig_pin_, LOW);
+  delayMicroseconds(10);
+
+  digitalWrite(trig_pin_, HIGH);
+  delayMicroseconds(pulse_duration_);
+  digitalWrite(trig_pin_, LOW);
+
+  duration = pulseIn(echo_pin_, HIGH, 30000UL);
+  if (duration == 0) {
+    return -1; // timeout / no echo
   }
 
-  distance_ = distance_total / pulses_per_measure_;
+  float distanceCm = (duration * 0.0343f) / 2.0f;
+
+  if (distanceCm < MIN_DISTANCE_ || distanceCm > MAX_DISTANCE_) {
+    return -1; // out of range / false close reading
+  }
+
+  return (int16_t) distanceCm;
 }
 
-uint16_t Jsnsr04t::getDistance () {
+void Jsnsr04t::measure () {
+  int16_t readings[pulses_per_measure_];
+  uint8_t valid_readings = 0;
+
+  for (int i = 0; i < pulses_per_measure_; i++) {
+    int16_t dist = singleMeasure();
+    
+    if (dist > 0) readings[valid_readings++] = dist;
+    
+    delay(100);
+  }
+
+  if (valid_readings > 0) {
+    for (int i = 0; i < valid_readings - 1; i++) {
+      for (int j = i + 1; j < valid_readings; j++) {
+        if (readings[j] < readings[i]) {
+          int16_t temp = readings[i];
+          readings[i] = readings[j];
+          readings[j] = temp;
+        }
+      }
+    }
+
+    distance_ = readings[valid_readings / 2];
+  }
+  else distance_ = -1;
+}
+
+int32_t Jsnsr04t::getDistance () {
   return distance_;
 }

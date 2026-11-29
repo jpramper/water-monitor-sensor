@@ -22,17 +22,23 @@ EspWifi board_wifi(
   IPAddress (192, 168, 1, 254),
   IPAddress (255, 255, 255, 0),
   IPAddress (192, 168, 1, 253));
-Jsnsr04t sensor1(3, 2);
+
+Jsnsr04t sensor1(1, 0);
+Jsnsr04t sensor2(3, 2);
 
 /// One-time hardware and display initialization.
 void setup() {
   board_wifi.connect();
   sensor1.init();
+  sensor2.init();
 }
 
 /// Main loop 
 void loop() {
   sensor1.measure();
   board_wifi.sendMeasurement("sensor-1", sensor1.getDistance());
-  delay(5000);
+  delay(500);
+  sensor2.measure();
+  board_wifi.sendMeasurement("sensor-2", sensor2.getDistance());
+  delay(2000);
 }

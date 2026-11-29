@@ -45,7 +45,7 @@ public:
 
   void sendMeasurement (
     char const * const device,
-    uint16_t const distance) override;
+    int32_t const distance) override;
 
 private:
   /// @brief Whether there is an active connection.

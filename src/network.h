@@ -37,5 +37,5 @@ public:
    */
   virtual void sendMeasurement (
     char const * const device,
-    uint16_t const distance) = 0;
+    int32_t const distance) = 0;
 };

@@ -60,7 +60,7 @@ void EspWifi::connect (uint16_t const timeout) {
 
 void EspWifi::sendMeasurement (
     char const * const device,
-    uint16_t const distance) {
+    int32_t const distance) {
   if (WiFi.status() != WL_CONNECTED) return;
 
   HTTPClient http;
@@ -74,7 +74,7 @@ void EspWifi::sendMeasurement (
 
   if (httpResponseCode == 201) {
     if (activity_led_) {
-      for (int i = 0; i < 10; i++) {
+      for (int i = 0; i < 3; i++) {
         // rapid flash to indicate success
         digitalWrite(led_pin_, LOW);
         delay(100);
@@ -83,8 +83,11 @@ void EspWifi::sendMeasurement (
       }
     }
   } else {
-    if (activity_led_) digitalWrite(led_pin_, LOW); // long-on for error
-    delay(10000);
+    if (activity_led_) {
+      digitalWrite(led_pin_, LOW); // long-on for error
+      delay(600);
+      digitalWrite(led_pin_, HIGH);
+    }
   }
 
   http.end();
