@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include <stdint.h>
+
 
 /**
  * @class Sensor
@@ -29,4 +31,11 @@ public:
    * @brief Collects a measure.
    */
   virtual void measure () = 0;
+
+  /**
+   * @brief Collects a measure, with a max number of attempts until getting 
+   * a good reading.
+   * @param 
+   */
+  virtual void measureWithAttempts (uint8_t attempts) = 0;
 };

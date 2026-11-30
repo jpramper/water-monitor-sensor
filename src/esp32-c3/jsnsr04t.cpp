@@ -8,6 +8,13 @@
 #include "jsnsr04t.h"
 
 
+/** 
+ * Used in Jsnsr04t::measureWithAttempts, defines delay between measurement
+ * attempts.
+ */
+uint16_t const ATTEMPT_DELAY = 300;
+
+
 Jsnsr04t::Jsnsr04t (
     const uint8_t trig_pin, 
     const uint8_t echo_pin,
@@ -22,7 +29,6 @@ void Jsnsr04t::init () {
   pinMode(trig_pin_, OUTPUT);
   pinMode(echo_pin_, INPUT);
 }
-
 
 int16_t Jsnsr04t::singleMeasure () {
   unsigned long duration;
@@ -75,6 +81,15 @@ void Jsnsr04t::measure () {
     distance_ = readings[valid_readings / 2];
   }
   else distance_ = -1;
+}
+
+void Jsnsr04t::measureWithAttempts (uint8_t attempts) {
+
+  uint8_t current_attempt = 0;
+  do {
+    measure();
+    delay(300);
+  } while (++current_attempt < attempts && distance_ < 0);
 }
 
 int32_t Jsnsr04t::getDistance () {

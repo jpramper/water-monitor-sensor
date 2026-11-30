@@ -19,6 +19,12 @@
  */
 class Jsnsr04t : public Sensor {
 public:
+  /**
+   * @param [in] trig_pin Esp32 pin dedicated to drive the sensor's trigger pin.
+   * @param [in] echo_pin Esp32 pin dedicated to drive the sensor's echo pin.
+   * @param [in] pulse_duration Duration in milliseconds for a sensor pulse.
+   * @param [in] pulses_per_measure Number of reads (pulse) per measure attempt.
+   */
   Jsnsr04t (
     const uint8_t trig_pin = 0, 
     const uint8_t echo_pin = 1,
@@ -28,6 +34,8 @@ public:
   void init () override;
 
   void measure () override;
+
+  void measureWithAttempts (uint8_t attempts = 2) override;
 
   /**
    * @brief Getter for the last measured distance.
@@ -58,7 +66,7 @@ private:
   uint8_t pulses_per_measure_;
 
   /// @brief Last distance measured. -1 if invalid.
-  int32_t distance_ = 0;
+  int32_t distance_ = -1;
 
   /// @brief Minimum sensor distance for a valid reading, in centimeters.
   uint8_t const MIN_DISTANCE_ = 25;
