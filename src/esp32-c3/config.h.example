@@ -17,4 +17,21 @@ namespace water_level {
   
   /// Server ip address to upload telemetry to.
   const char* SERVER_URL = "UPLOAD_ADDRESS";
+
+  /*
+  * The following configs allow skipping DHCP negotiation on wifi connect,
+  * greatly reducing connection time.
+  */
+
+  /// Ip of this device
+  uint8_t const DEVICE_IP [4] = {0, 0, 0, 0};
+
+  /// Nwtwork gateway.
+  uint8_t const NETWK_GATEWAY [4] = {0, 0, 0, 0};
+
+  /// Network subnet mask.
+  uint8_t const NETWK_SUBNET [4] = {0, 0, 0, 0};
+
+  /// Network's primary DNS.
+  uint8_t const NETWK_PRIMARY_DNS [4] = {0, 0, 0, 0};
 }

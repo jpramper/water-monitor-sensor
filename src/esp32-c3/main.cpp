@@ -13,32 +13,58 @@
 #include "esp_wifi.h"
 #include "jsnsr04t.h"
 
+
+// ===== wifi config =====
+
 EspWifi board_wifi(
   8, 
   water_level::SSID, 
   water_level::PASSWORD, 
   water_level::SERVER_URL,
-  IPAddress (192, 168, 1, 201),
-  IPAddress (192, 168, 1, 254),
-  IPAddress (255, 255, 255, 0),
-  IPAddress (192, 168, 1, 253));
+  IPAddress (water_level::DEVICE_IP),
+  IPAddress (water_level::NETWK_GATEWAY),
+  IPAddress (water_level::NETWK_SUBNET),
+  IPAddress (water_level::NETWK_PRIMARY_DNS)
+);
 
-Jsnsr04t sensor1(1, 0);
-Jsnsr04t sensor2(3, 2);
+
+// ===== sensor configs =====
+
+/// Attempts to measure until good reading.
+uint8_t ATTEMPTS = 2;
+
+Jsnsr04t sensor1(0, 1);
+Jsnsr04t sensor2(2, 3);
+
+
+// ===== esp32-c3 deep sleep configs =====
+
+/// Seconds in deep sleep between measurements
+uint64_t SLEEP_TIME = 30;
+/// Conversion from microseconds to seconds
+uint64_t MICRO_SECONDS = 1000000;
+
+
+// ===== main entrypoints =====
 
 /// One-time hardware and display initialization.
 void setup() {
   board_wifi.connect();
   sensor1.init();
   sensor2.init();
+
+  sensor1.measureWithAttempts(ATTEMPTS);
+  board_wifi.sendMeasurement("roof-1", sensor1.getDistance());
+
+  sensor2.measureWithAttempts(ATTEMPTS);
+  board_wifi.sendMeasurement("roof-2", sensor2.getDistance());
+
+  uint64_t sleepTime = SLEEP_TIME * MICRO_SECONDS;
+  esp_sleep_enable_timer_wakeup(sleepTime);
+  esp_deep_sleep_start();
 }
 
 /// Main loop 
 void loop() {
-  sensor1.measure();
-  board_wifi.sendMeasurement("sensor-1", sensor1.getDistance());
-  delay(500);
-  sensor2.measure();
-  board_wifi.sendMeasurement("sensor-2", sensor2.getDistance());
-  delay(2000);
+  // unused
 }

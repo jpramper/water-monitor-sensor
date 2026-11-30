@@ -22,21 +22,28 @@
 class EspWifi : public Network {
 public:
   /**
-   * Optionally allows defining network ip values to skip DHCP negotiation 
-   * (speeds up connection to network).
+   * Optionally allows defining device ip and nerwork values to skip 
+   * DHCP negotiation - speeds up connection. 
    * 
    * @param [in] led_pin pin number for led to show wifi activity
    * (-1 to deactivate led signaling)
+   * @param [in] ssid Network identifier.
+   * @param [in] password Password for network.
+   * @param [in] collector_url Url for telemetry receiver server.
+   * @param [in] local_ip Optional for DHCP skip - This device's ip.
+   * @param [in] gateway Optional for DHCP skip - Network's gateway.
+   * @param [in] subnet_mask Optional for DHCP skip - Network's subnet mask.
+   * @param [in] primary_dns Optional for DHCP skip - Network's primary DNS address.
    */
   EspWifi (
     const int8_t led_pin,
     char const * const ssid, 
     char const * const password,
     char const * const collector_url,
-    IPAddress const & localIP = IPAddress(),
+    IPAddress const & local_ip = IPAddress(),
     IPAddress const & gateway = IPAddress(),
-    IPAddress const & subnet = IPAddress(),
-    IPAddress const & primaryDNS = IPAddress());
+    IPAddress const & subnet_mask = IPAddress(),
+    IPAddress const & primary_dns = IPAddress());
 
   /**
    * @param [in] timeout Milliseconds to attempt connection before aborting.
@@ -65,11 +72,11 @@ private:
   char const * server_url_;
 
   /// @brief This device's ip address within the network.
-  IPAddress localIP_ ;
+  IPAddress local_ip_ ;
   /// @brief Network's default gateway.
   IPAddress gateway_;
   /// @brief Network's subnet mask.
   IPAddress subnet_;
   /// @brief Network's primary DNS address.
-  IPAddress primaryDNS_;
+  IPAddress primary_dns_;
 };

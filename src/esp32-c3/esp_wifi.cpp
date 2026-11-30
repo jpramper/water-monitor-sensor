@@ -15,18 +15,18 @@ EspWifi::EspWifi (
     char const * const ssid, 
     char const * const password,
     char const * const collector_url,
-    IPAddress const & localIP,
+    IPAddress const & local_ip,
     IPAddress const & gateway,
-    IPAddress const & subnet,
-    IPAddress const & primaryDNS) 
+    IPAddress const & subnet_mask,
+    IPAddress const & primary_dns) 
     : led_pin_(led_pin),
     ssid_(ssid),
     password_(password),
     server_url_(collector_url),
-    localIP_(localIP),
+    local_ip_(local_ip),
     gateway_(gateway),
-    subnet_(subnet),
-    primaryDNS_(primaryDNS) {
+    subnet_(subnet_mask),
+    primary_dns_(primary_dns) {
       activity_led_ = led_pin >= 0;
     }
 
@@ -34,7 +34,7 @@ void EspWifi::connect (uint16_t const timeout) {
   if (activity_led_) pinMode(led_pin_, OUTPUT);
 
   WiFi.mode(WIFI_STA);
-  WiFi.config(localIP_, gateway_, subnet_, primaryDNS_);
+  WiFi.config(local_ip_, gateway_, subnet_, primary_dns_);
   WiFi.begin(ssid_, password_);
   WiFi.setTxPower(WIFI_POWER_8_5dBm);
 
