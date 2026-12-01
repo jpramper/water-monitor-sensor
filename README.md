@@ -8,6 +8,7 @@ An ESP32-based ultrasound sensor controller and telemetry transmitter over wifi 
 Revolves around ESP3's deep sleep ability. On powerup:
 
 - Configures wifi and connects.
+- Queries telemetry reciever for a device name.
 - Reads sensor 1 (2 attempts, configurable).
 - Transmits sensor 1 values.
 - Reads sensor 2 (2 attempts, configurable).
@@ -23,10 +24,12 @@ Header:
 Body:
 ```
 {
-  "device":"sensor-name",
+  "device":"device-name",
+  "sensor":##,
   "distance":###
 }
 ```
+\#\# being sensor number: 0-255 valid, set by board's setup(). 
 \#\#\# being distance value: 25-400 cm successful measurements, -1 out-of-bounds.
 
 
@@ -47,5 +50,6 @@ Dual JSN-SR04T sensors are intended for redundancy against condensation in senso
 
 Wifi transmission of measurements to a telemetry receiver. 
 - Wifi connection can be sped up from ~3s to ~1s per wake-up if assigning a static ip to the device and providing network info in program config (see config.h).
+- Allows querying the telemetry receiver for a device name, which will be used to sign the telemetry payloads instead of device name configured in config.h.
 
 The intended telemetry receiver counterpart for this project is water-monitor-server.

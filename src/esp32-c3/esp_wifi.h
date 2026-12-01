@@ -22,14 +22,16 @@
 class EspWifi : public Network {
 public:
   /**
-   * Optionally allows defining device ip and nerwork values to skip 
+   * @brief Optionally allows defining device ip and nerwork values to skip 
    * DHCP negotiation - speeds up connection. 
    * 
    * @param [in] led_pin pin number for led to show wifi activity
    * (-1 to deactivate led signaling)
    * @param [in] ssid Network identifier.
    * @param [in] password Password for network.
-   * @param [in] collector_url Url for telemetry receiver server.
+   * @param [in] device_name Initial device name.
+   * @param [in] url_device_name url to get device name from.
+   * @param [in] url_upload url to post telemetry data to.
    * @param [in] local_ip Optional for DHCP skip - This device's ip.
    * @param [in] gateway Optional for DHCP skip - Network's gateway.
    * @param [in] subnet_mask Optional for DHCP skip - Network's subnet mask.
@@ -39,7 +41,9 @@ public:
     const int8_t led_pin,
     char const * const ssid, 
     char const * const password,
-    char const * const collector_url,
+    String device_name,
+    char const * const url_device_name,
+    char const * const url_upload,
     IPAddress const & local_ip = IPAddress(),
     IPAddress const & gateway = IPAddress(),
     IPAddress const & subnet_mask = IPAddress(),
@@ -50,12 +54,25 @@ public:
    */
   void connect (uint16_t timeout = 10000) override;
 
+  void pollDeviceName () override;
+
   void sendMeasurement (
     char const * const device,
-    int32_t const distance) override;
+    uint8_t const sensor,
+    int32_t const distance
+  ) override;
+
+  /// @brief Getter for device name.
+  char const * getDeviceName();
+
+  /// @brief Indicates if wifi is connected, through connected_.
+  bool connected ();
 
 private:
-  /// @brief Whether there is an active connection.
+  /** 
+   * @brief Whether there is an active connection.
+   * This is an intended wrapper over Wifi.status().
+   */
   bool connected_;
 
   /// @brief Whether or not to show wifi activity through led blinking.
@@ -68,8 +85,13 @@ private:
   /// @brief Password for ssid_.
   char const * password_;
 
-  /// @brief Data collector ip address.
-  char const * server_url_;
+  /// @brief Device name to include in telemetry data.
+  String device_name_;
+
+  /// @brief Url to get device name from.
+  char const * url_device_name_;
+  /// @brief Url to post telemetry data to.
+  char const * url_upload_;
 
   /// @brief This device's ip address within the network.
   IPAddress local_ip_ ;

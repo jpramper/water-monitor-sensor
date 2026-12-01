@@ -9,14 +9,25 @@
 
 namespace water_level {
 
+  /** 
+   * Device name: telemetry is uploaded with <devicename>-<sensor_number> 
+   * as identifier. This can be overriden with EspWifi::pollDeviceName.
+   */
+  char const * DEVICE_NAME = "DEVICE_ALIAS";
+
   /// Network name to connect to.
-  const char* SSID = "NETWORK_SSID";
+  char const * SSID = "NETWORK_SSID";
 
   /// Network password.
-  const char* PASSWORD = "NETWORK_PASSWORD";
-  
-  /// Server ip address to upload telemetry to.
-  const char* SERVER_URL = "UPLOAD_ADDRESS";
+  char const * PASSWORD = "NETWORK_PASSWORD";
+
+  /// URL route to upload telemetry.
+  char const * URL_TELEMETRY_UPLOAD = "http://YOUR_COLLECTOR/telemetry-upload";
+
+  /// Flag to control device name polling.
+  bool const POLL_DEVICE_NAME = true;
+  /// URL route to poll device name from data collector.
+  char const * URL_DEVICE_NAME = "http://YOUR_COLLECTOR/device-name-poll";
 
   /*
   * The following configs allow skipping DHCP negotiation on wifi connect,

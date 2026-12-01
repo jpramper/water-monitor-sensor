@@ -20,7 +20,9 @@ EspWifi board_wifi(
   8, 
   water_level::SSID, 
   water_level::PASSWORD, 
-  water_level::SERVER_URL,
+  water_level::DEVICE_NAME,
+  water_level::URL_DEVICE_NAME,
+  water_level::URL_TELEMETRY_UPLOAD,
   IPAddress (water_level::DEVICE_IP),
   IPAddress (water_level::NETWK_GATEWAY),
   IPAddress (water_level::NETWK_SUBNET),
@@ -50,14 +52,30 @@ uint64_t MICRO_SECONDS = 1000000;
 /// One-time hardware and display initialization.
 void setup() {
   board_wifi.connect();
+
+  // this allows configuring device name after installing on remote location.
+  if (water_level::POLL_DEVICE_NAME)
+    board_wifi.pollDeviceName();
+
   sensor1.init();
   sensor2.init();
 
-  sensor1.measureWithAttempts(ATTEMPTS);
-  board_wifi.sendMeasurement("roof-1", sensor1.getDistance());
+  // skip measurements if connection failed (no point).
+  if (board_wifi.connected()) {
+    sensor1.measureWithAttempts(ATTEMPTS);
+    board_wifi.sendMeasurement(
+      board_wifi.getDeviceName(), 
+      1, 
+      sensor1.getDistance()
+    );
 
-  sensor2.measureWithAttempts(ATTEMPTS);
-  board_wifi.sendMeasurement("roof-2", sensor2.getDistance());
+    sensor2.measureWithAttempts(ATTEMPTS);
+    board_wifi.sendMeasurement(
+      board_wifi.getDeviceName(), 
+      2, 
+      sensor2.getDistance()
+    );
+  }
 
   uint64_t sleepTime = SLEEP_TIME * MICRO_SECONDS;
   esp_sleep_enable_timer_wakeup(sleepTime);
