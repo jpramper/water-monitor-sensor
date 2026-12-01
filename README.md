@@ -39,9 +39,13 @@ Body:
 - 2x JSN-SR04T sensors
 - Sensor mount over cistern water level.
 
+
 ## Local Development Environment Setup
 
 Project is setup for platformio; if on vscode, install platformio extension and init with it.
+
+Main project configurations are needed in src/esp32-c3/config.h: create a copy of config.h.example and rename accordingly.
+
 
 ## Design Considerations
 
