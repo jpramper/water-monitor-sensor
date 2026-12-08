@@ -10,6 +10,12 @@
 #include "esp_wifi.h"
 
 
+/** 
+ * Defines http request timeout used throughout the EspWifi implementation.
+ */
+uint16_t const HTTP_TIMEOUT = 2500;
+
+
 EspWifi::EspWifi (
     int8_t const led_pin,
     char const * const ssid, 
@@ -40,10 +46,10 @@ void EspWifi::connect (uint16_t const timeout) {
 
   WiFi.mode(WIFI_STA);
   WiFi.config(local_ip_, gateway_, subnet_, primary_dns_);
-  WiFi.begin(ssid_, password_);
   WiFi.setTxPower(WIFI_POWER_8_5dBm);
+  WiFi.begin(ssid_, password_);
 
-  int8_t attempts = timeout / 500;
+  int8_t attempts = timeout >= 500 ? timeout / 500 : 1;
   while (WiFi.status() != WL_CONNECTED && attempts-- > 0) {
     // short flash while connecting if activity led enabled
     if (activity_led_) {
@@ -72,6 +78,7 @@ void EspWifi::pollDeviceName () {
 
   HTTPClient http;
   http.begin(url_device_name_); 
+  http.setTimeout(HTTP_TIMEOUT);
 
   int httpResponseCode = http.GET();
 
@@ -99,26 +106,33 @@ void EspWifi::pollDeviceName () {
   http.end();
 }
 
-void EspWifi::sendMeasurement (
-    char const * const device,
-    uint8_t const sensor,
-    int32_t const distance
+void EspWifi::sendMeasurements (
+    Measurement const measurementArr [],
+    uint8_t const count
   ) {
   if (!connected()) return;
 
   HTTPClient http;
   http.begin(url_upload_); 
+  http.setTimeout(HTTP_TIMEOUT);
   http.addHeader("Content-Type", "application/json");
-  String jsonBody = 
-    "{\"device\":\"" + String(device) +
-    "\",\"sensor\":" + String(sensor) +
-    ",\"distance\":" + String(distance) + "}";
+  
+  String jsonBody = "[";
+  for (uint8_t i = 0; i < count; i++) {
+    jsonBody += "{\"device\":\"" + String(measurementArr[i].device) +
+    "\",\"sensor\":" + String(measurementArr[i].sensor) +
+    ",\"distance\":" + String(measurementArr[i].distance) + "}";
+    
+    if (i + 1 < count)
+      jsonBody += ",";
+  }
+  jsonBody += "]";
 
   int httpResponseCode = http.POST(jsonBody);
 
-  if (httpResponseCode == 201) {
+  if (httpResponseCode == 200 || httpResponseCode == 201) {
     if (activity_led_) {
-      for (int i = 0; i < 3; i++) {
+      for (uint8_t i = 0; i < 3; i++) {
         // rapid flash to indicate success
         digitalWrite(led_pin_, LOW);
         delay(100);

@@ -37,7 +37,7 @@ namespace water_level {
   /// Ip of this device
   uint8_t const DEVICE_IP [4] = {0, 0, 0, 0};
 
-  /// Nwtwork gateway.
+  /// Network gateway.
   uint8_t const NETWK_GATEWAY [4] = {0, 0, 0, 0};
 
   /// Network subnet mask.

@@ -35,7 +35,7 @@ public:
   /**
    * @brief Collects a measure, with a max number of attempts until getting 
    * a good reading.
-   * @param 
+   * @param [in] attempts Number of times to try the measure.
    */
   virtual void measureWithAttempts (uint8_t attempts) = 0;
 };

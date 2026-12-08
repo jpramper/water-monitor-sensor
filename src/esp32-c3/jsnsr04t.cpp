@@ -68,8 +68,8 @@ void Jsnsr04t::measure () {
   }
 
   if (valid_readings > 0) {
-    for (int i = 0; i < valid_readings - 1; i++) {
-      for (int j = i + 1; j < valid_readings; j++) {
+    for (uint8_t i = 0; i < valid_readings - 1; i++) {
+      for (uint8_t j = i + 1; j < valid_readings; j++) {
         if (readings[j] < readings[i]) {
           int16_t temp = readings[i];
           readings[i] = readings[j];
@@ -88,7 +88,7 @@ void Jsnsr04t::measureWithAttempts (uint8_t attempts) {
   uint8_t current_attempt = 0;
   do {
     measure();
-    delay(300);
+    delay(ATTEMPT_DELAY);
   } while (++current_attempt < attempts && distance_ < 0);
 }
 

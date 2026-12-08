@@ -13,6 +13,7 @@
 #include <WiFi.h>
 
 #include "network.h"
+#include "measurement.h"
 
 
 /**
@@ -56,10 +57,9 @@ public:
 
   void pollDeviceName () override;
 
-  void sendMeasurement (
-    char const * const device,
-    uint8_t const sensor,
-    int32_t const distance
+  void sendMeasurements (
+    Measurement const measurementArr [],
+    uint8_t const count
   ) override;
 
   /// @brief Getter for device name.

@@ -69,7 +69,7 @@ private:
   int32_t distance_ = -1;
 
   /// @brief Minimum sensor distance for a valid reading, in centimeters.
-  uint8_t const MIN_DISTANCE_ = 25;
+  uint8_t const MIN_DISTANCE_ = 20;
 
   /// @brief Maximum sensor distance for a valid reading, in centimeters.
   uint16_t const MAX_DISTANCE_ = 400;

@@ -10,6 +10,7 @@
 #include <WiFi.h>
 
 #include "config.h"
+#include "measurement.h"
 #include "esp_wifi.h"
 #include "jsnsr04t.h"
 
@@ -63,18 +64,14 @@ void setup() {
   // skip measurements if connection failed (no point).
   if (board_wifi.connected()) {
     sensor1.measureWithAttempts(ATTEMPTS);
-    board_wifi.sendMeasurement(
-      board_wifi.getDeviceName(), 
-      1, 
-      sensor1.getDistance()
-    );
-
     sensor2.measureWithAttempts(ATTEMPTS);
-    board_wifi.sendMeasurement(
-      board_wifi.getDeviceName(), 
-      2, 
-      sensor2.getDistance()
-    );
+
+    Measurement measurements[2] = {
+      { board_wifi.getDeviceName(), 1, sensor1.getDistance() },
+      { board_wifi.getDeviceName(), 2, sensor2.getDistance() }
+    };
+
+    board_wifi.sendMeasurements(measurements, 2);
   }
 
   uint64_t sleepTime = SLEEP_TIME * MICRO_SECONDS;

@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include <string>
+#include "measurement.h"
 
 
 /**
@@ -37,12 +37,11 @@ public:
   /**
    * @brief Sends a measurement to the data collector.
    * 
-   * @param [in] device Device or series name
-   * @param [in] sensor Sensor number
-   * @param [in] distance Centimeters (0-65535)
+   * @param [in] measurementArr Array of measurements to upload
+   * @param [in] count Number of measurements to upload (size: measurementArr)
    */
-  virtual void sendMeasurement (
-    char const * const device,
-    uint8_t const sensor,
-    int32_t const distance) = 0;
+  virtual void sendMeasurements (
+    Measurement const measurementArr [],
+    uint8_t const count
+  ) = 0;
 };
