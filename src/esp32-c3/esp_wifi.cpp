@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <WiFi.h>
 #include <HTTPClient.h>
+#include <ArduinoJson.h>
 
 #include "esp_wifi.h"
 
@@ -73,26 +74,41 @@ void EspWifi::connect (uint16_t const timeout) {
  * No device metadata is attached to the request, so the telemetry receiver 
  * must filter by IP.
  */
-void EspWifi::pollDeviceName () {
+void EspWifi::pollConfig (uint8_t & sleepDuration) {
   if (!connected()) return;
 
   HTTPClient http;
   http.begin(url_device_name_); 
   http.setTimeout(HTTP_TIMEOUT);
+  http.addHeader("Connection", "close");
 
   int httpResponseCode = http.GET();
 
   if (httpResponseCode == 200) {
-    device_name_ = http.getString();
-    device_name_.trim();
+    String payload = http.getString();
+    JsonDocument jsonDoc;
+    DeserializationError error = deserializeJson(jsonDoc, payload);
 
-    if (activity_led_) {
-      for (int i = 0; i < 3; i++) {
-        // rapid flash to indicate success
-        digitalWrite(led_pin_, LOW);
-        delay(100);
-        digitalWrite(led_pin_, HIGH);
-        delay(100);
+    if (!error) {
+      String parsed_name = jsonDoc["device_name"].as<String>();
+      parsed_name.trim();
+
+      if (!parsed_name.isEmpty())
+        device_name_ = parsed_name;
+
+      uint8_t parsed_duration = jsonDoc["sleep_duration"].as<uint8_t>();
+
+      if (parsed_duration > 0) 
+        sleepDuration = parsed_duration;
+
+      if (activity_led_) {
+        for (int i = 0; i < 3; i++) {
+          // rapid flash to indicate success
+          digitalWrite(led_pin_, LOW);
+          delay(100);
+          digitalWrite(led_pin_, HIGH);
+          delay(100);
+        }
       }
     }
   } else {
@@ -104,6 +120,7 @@ void EspWifi::pollDeviceName () {
   }
 
   http.end();
+  delay(100);
 }
 
 void EspWifi::sendMeasurements (
@@ -115,6 +132,7 @@ void EspWifi::sendMeasurements (
   HTTPClient http;
   http.begin(url_upload_); 
   http.setTimeout(HTTP_TIMEOUT);
+  http.addHeader("Connection", "close");
   http.addHeader("Content-Type", "application/json");
   
   String jsonBody = "[";
@@ -149,6 +167,7 @@ void EspWifi::sendMeasurements (
   }
 
   http.end();
+  delay(100);
 }
 
 char const * EspWifi::getDeviceName () {

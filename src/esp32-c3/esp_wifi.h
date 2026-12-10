@@ -55,7 +55,7 @@ public:
    */
   void connect (uint16_t timeout = 10000) override;
 
-  void pollDeviceName () override;
+  void pollConfig (uint8_t & sleepDuration) override;
 
   void sendMeasurements (
     Measurement const measurementArr [],

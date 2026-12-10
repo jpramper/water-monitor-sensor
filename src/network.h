@@ -30,9 +30,9 @@ public:
   virtual void connect (uint16_t const timeout) = 0;
 
   /**
-   * @brief Polls device name from data collector.
+   * @brief Polls device name and sleep cycle duration from data collector.
    */
-  virtual void pollDeviceName () = 0;
+  virtual void pollConfig (uint8_t & sleepDuration) = 0;
 
   /**
    * @brief Sends a measurement to the data collector.

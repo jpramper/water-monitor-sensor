@@ -43,7 +43,7 @@ Jsnsr04t sensor2(2, 3);
 // ===== esp32-c3 deep sleep configs =====
 
 /// Seconds in deep sleep between measurements
-uint64_t SLEEP_TIME = 30;
+uint8_t SLEEP_TIME = 30;
 /// Conversion from microseconds to seconds
 uint64_t MICRO_SECONDS = 1000000;
 
@@ -54,9 +54,9 @@ uint64_t MICRO_SECONDS = 1000000;
 void setup() {
   board_wifi.connect();
 
-  // this allows configuring device name after installing on remote location.
+  // poll device name and next sleep time from server
   if (water_level::POLL_DEVICE_NAME)
-    board_wifi.pollDeviceName();
+    board_wifi.pollConfig(SLEEP_TIME);
 
   sensor1.init();
   sensor2.init();
